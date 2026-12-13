@@ -1,9 +1,12 @@
 # Commission node-01
 
-The Raspberry Pi 4 has booted NixOS and has a 256 GB USB SSD. The existing
-installation is the reference for boot, data and state version. Headless
-networking is unverified. Run commissioning from the local console when you
-have physical access.
+The Raspberry Pi 4 has booted NixOS from a Geonix Gold 256 GB USB SSD. In an
+earlier test, a host enumerated the Pi's USB Ethernet gadget, but IP
+connectivity remained unresolved. Commissioning is paused. With a monitor
+and Ethernet cable currently unavailable, the next authorized USB test can
+start with workstation observations. The existing installation is the
+reference for boot, data and state version. Use a local console and a
+known-good configuration when applying changes to the Pi.
 
 1. Record the board revision, architecture, current NixOS release, boot
    method and mounted filesystems. Useful read-only commands are
@@ -39,6 +42,47 @@ The college Wi-Fi uses a captive portal. Ask campus IT which wired, device
 registration or other sanctioned option is available before using the Pi
 on that network. Keep a locally reachable console or private link for
 recovery. Record the approved access method in the private operator notes.
+
+## Recheck the USB management link
+
+The Pi 4's USB-C connector supports device mode and is also its power input.
+During an authorized test, repeated USB resets or disconnects make power and
+the data cable worth checking before IP settings, especially with the SSD
+attached. Keep the link point to point with no sharing, bridging or default
+route over USB. [Raspberry Pi USB gadget documentation](https://www.raspberrypi.com/news/usb-gadget-mode-in-raspberry-pi-os-ssh-over-usb/)
+
+1. On the founder's NixOS workstation, compare the output of `lsusb` (from
+   `usbutils`), `ip -br link` and `ip -br -4 addr` before and during the
+   test. Identify the USB adapter and any corresponding network interface
+   from the differences. If only the USB device appears, check for driver
+   attachment or disconnects in the workstation's kernel log with
+   `journalctl -k -b -n 50 --no-pager`.
+2. Confirm the Pi's expected IPv4 address and prefix from the private
+   configuration or at a console. For static addressing, use two different
+   addresses in the same unused private subnet. If the Pi address remains
+   unknown, record the observed interface and wait for console access
+   before changing the configuration.
+3. Once both sides are configured, use `ip -4 route get PI_ADDRESS` and
+   confirm it selects the identified USB interface. Replace `PI_ADDRESS`
+   with the verified address and `USB_IF` with the workstation interface.
+   Then try `ping -I USB_IF -c 2 PI_ADDRESS` and inspect
+   `ip -4 neigh show dev USB_IF`. Check the entry for the Pi address.
+   An incomplete or failed entry indicates an address resolution problem.
+   A fresh entry matching the Pi's interface MAC shows that address
+   resolution worked. ICMP timeouts can also reflect firewall policy.
+   [Linux neighbour table reference](https://man7.org/linux/man-pages/man8/ip-neighbour.8.html)
+4. With reachability established, confirm SSH is listening and the
+   firewall permits it only on the intended interface. Use the
+   [operator SSH setup](#operator-ssh) to verify the host key and login.
+   Record the adapter, reachability, login and supervised reboot results
+   privately.
+
+For a subsequent NixOS change, check the running system's boot mechanism and
+pinned hardware modules before choosing a DWC2 overlay or gadget module.
+The Raspberry Pi OS Imager setup assumes that OS's networking services.
+Recent `nixos-hardware` revisions direct users of the former Pi 4 DWC2 option
+to a firmware overlay. Check the installed revision's options before
+proposing a change. [NixOS hardware module source](https://github.com/NixOS/nixos-hardware/blob/30df15cf202a5afb53eb10139ae6b8dc7ab2c920/raspberry-pi/4/dwc2.nix)
 
 ## Deployment flake
 
