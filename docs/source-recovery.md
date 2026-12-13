@@ -26,6 +26,26 @@ content. Review GitHub configuration and private recovery material
 through the [maintainer handbook](https://github.com/scoifa/.github/blob/HEAD/docs/maintainers.md)
 and [service backup guide](backups.md).
 
+## Prepare an offline review copy
+
+From a clean checkout on the review branch, create a bundle of the committed
+revision. Put it in an approved local archive directory outside the checkout.
+For the website, use:
+
+```sh
+git status --short
+branch=$(git symbolic-ref --short HEAD)
+git bundle create /path/to/archives/website-review.bundle HEAD "refs/heads/$branch"
+git bundle verify /path/to/archives/website-review.bundle
+git rev-parse HEAD
+```
+
+Record the branch and commit alongside the bundle. Run the release checks in
+the community repository’s `docs/maintainers.md` and obtain approval for
+the destination before sharing review material.
+The reviewer can clone the bundle with `git clone --branch BRANCH PATH DESTINATION`,
+compare the commit ID, and follow the repository’s local checks.
+
 ## Restore to a clean checkout
 
 Check the archive and inspect its recorded revisions:
