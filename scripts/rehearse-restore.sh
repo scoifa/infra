@@ -18,7 +18,7 @@ export RESTIC_REPOSITORY="$workdir/repository"
 export RESTIC_PASSWORD_FILE="$workdir/repository-password"
 export RESTIC_CACHE_DIR="$workdir/cache"
 head -c 32 /dev/urandom | base64 >"$RESTIC_PASSWORD_FILE"
-unset RESTIC_PASSWORD RESTIC_PASSWORD_COMMAND
+unset RESTIC_REPOSITORY_FILE RESTIC_PASSWORD RESTIC_PASSWORD_COMMAND
 
 restic init
 restic backup --tag lab-known-good source
