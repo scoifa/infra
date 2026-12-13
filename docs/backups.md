@@ -1,8 +1,9 @@
 # Backup and restore
 
-The public site and infrastructure code can be rebuilt from reviewed Git
-commits. Before a managed service accepts data, identify each part that
-can’t be recreated from Git. This usually includes uploaded files, database
+The public site and infrastructure code can be rebuilt from a
+[verified Git source archive](source-recovery.md). Before a managed service
+accepts data, identify each part that can’t be recreated from Git.
+This usually includes uploaded files, database
 exports, deployment overrides and any keys required to recover encrypted
 data. Keep recovery credentials in a separate, access-controlled location.
 
@@ -11,7 +12,9 @@ data. Keep recovery credentials in a separate, access-controlled location.
 Run `nix flake check -L` from the infra checkout. The
 [`backup-restore` check](../flake.nix) uses the restic version pinned by the
 flake. It takes a snapshot of synthetic files, checks the repository, restores
-to a new directory and compares files, directories and a symlink.
+to a new directory and compares files, directories and a symlink. It also
+verifies that the restored settings file remains owner-only and that the
+project directory and README retain their group permissions.
 
 With restic, GNU coreutils and GNU diffutils installed, run
 `bash scripts/rehearse-restore.sh` from the repository root to see the same

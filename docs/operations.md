@@ -57,3 +57,20 @@ generation from the boot menu if the chosen boot path offers one. Keep
 known-good generations and recovery media available. System rollback restores
 configuration and packages. Recover mutable data from the appropriate backup
 if the change involved a data migration.
+
+## Replace a host
+
+1. Confirm the replacement hardware and authorized network before the move.
+   Inventory the reviewed deployment revision, services, data and backup
+   snapshot. Record which host keys and secrets need to change.
+2. Keep the existing service’s backup available. Review the new machine’s
+   hardware configuration, storage and install state version. Build its
+   configuration and verify it from the console on a private link.
+3. Restore data to a fresh private location using the
+   [restore procedure](backups.md). Run the service checks on the replacement
+   and verify permissions, operator access and the new SSH host fingerprint.
+   Where writes are active, pause them for a final snapshot and restore
+   before redirecting users.
+4. Record who owns the cutover and how to return to the previous service.
+   Verify access after switching. Retire old host keys, credentials and
+   access once the recovery period is over.
