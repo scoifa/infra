@@ -1,8 +1,9 @@
 # Backup and restore
 
-The public site and infrastructure code can be rebuilt from reviewed Git
-commits. Before a managed service accepts data, identify each part that
-can’t be recreated from Git. This usually includes uploaded files, database
+The public site and infrastructure code can be rebuilt from a
+[verified Git source archive](source-recovery.md). Before a managed service
+accepts data, identify each part that can’t be recreated from Git.
+This usually includes uploaded files, database
 exports, deployment overrides and any keys required to recover encrypted
 data. Keep recovery credentials in a separate, access-controlled location.
 
