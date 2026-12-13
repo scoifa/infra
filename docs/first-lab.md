@@ -55,8 +55,8 @@ assets under the real deployment path. Press Ctrl+C in the server
 terminal and repeat `ss -ltn 'sport = :8080'` to verify that your listener
 has closed.
 
-For an infrastructure exercise, continue with the
-[encrypted backup and restore drill](backups.md#rehearse-without-a-device).
+For an infrastructure exercise, continue with the [NixOS VM lab](nixos-lab.md)
+or [encrypted backup and restore drill](backups.md#rehearse-without-a-device).
 If you found a useful site fix, use the
 [contribution guide](https://github.com/scoifa/.github/blob/HEAD/CONTRIBUTING.md)
 to propose it.

@@ -11,7 +11,8 @@
    implications. State which checks need a real device.
 
 Start with the [local web server lab](first-lab.md) to practice Linux
-networking and troubleshoot HTTP responses. To learn the recovery workflow,
+networking and troubleshoot HTTP responses. Use the [NixOS VM lab](nixos-lab.md)
+to build a service change and run the previous build again. For data recovery,
 work through the [synthetic backup and restore drill](backups.md#rehearse-without-a-device)
 and read the script that runs it. The CI workflow runs the same drill.
 

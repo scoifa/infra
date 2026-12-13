@@ -27,6 +27,7 @@ without Pi access. Pi boot and management access require on-device checks.
 ## Layout
 
 - [hosts/node-01](hosts/node-01) defines the host's hardware-independent settings.
+- [hosts/lab](hosts/lab) defines the [local NixOS VM exercise](docs/nixos-lab.md).
 - [modules/common.nix](modules/common.nix) defines shared defaults.
 - [modules/services](modules/services) holds opt-in service modules.
 - [docs](docs) holds the operator and contributor guides.

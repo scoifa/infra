@@ -46,6 +46,15 @@
 
       formatter = lib.genAttrs systems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
 
+      packages.x86_64-linux.lab-vm =
+        (lib.nixosSystem {
+          modules = [
+            { nixpkgs.hostPlatform = "x86_64-linux"; }
+            self.nixosModules.common
+            ./hosts/lab
+          ];
+        }).config.system.build.vm;
+
       checks = lib.genAttrs systems (
         system:
         let
