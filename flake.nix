@@ -31,6 +31,28 @@
         ];
       };
       inherit (evaluation) config;
+      lab = lib.nixosSystem {
+        modules = [
+          { nixpkgs.hostPlatform = "x86_64-linux"; }
+          self.nixosModules.common
+          ./hosts/lab
+        ];
+      };
+      guest = lab.config.virtualisation.vmVariant;
+      labPkgs = nixpkgs.legacyPackages.x86_64-linux;
+      labRunner = labPkgs.writeShellScriptBin "run-scoifa-lab-vm" ''
+        set -eu
+        if (( $# )); then
+          echo 'This launch uses the fixed SCOIFA guest configuration and accepts no arguments.' >&2
+          exit 2
+        fi
+
+        unset NIX_DISK_IMAGE QEMU_OPTS QEMU_NET_OPTS QEMU_KERNEL_PARAMS NIXPKGS_QEMU_KERNEL_scoifa_lab
+        TMPDIR=$(${labPkgs.coreutils}/bin/mktemp -d scoifa-lab.XXXXXXXX --tmpdir)
+        export TMPDIR USE_TMPDIR=1
+        trap '${labPkgs.coreutils}/bin/rm -rf -- "$TMPDIR"' EXIT
+        ${lab.config.system.build.vm}/bin/run-scoifa-lab-vm
+      '';
     in
     {
       nixosModules = {
@@ -46,14 +68,19 @@
 
       formatter = lib.genAttrs systems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
 
-      packages.x86_64-linux.lab-vm =
-        (lib.nixosSystem {
-          modules = [
-            { nixpkgs.hostPlatform = "x86_64-linux"; }
-            self.nixosModules.common
-            ./hosts/lab
-          ];
-        }).config.system.build.vm;
+      packages.x86_64-linux.lab-vm = labRunner;
+
+      apps.x86_64-linux.lab = {
+        type = "app";
+        program = "${self.packages.x86_64-linux.lab-vm}/bin/run-scoifa-lab-vm";
+        meta.description = "Start the isolated SCOIFA Lab VM";
+      };
+
+      devShells.x86_64-linux.lab =
+        with nixpkgs.legacyPackages.x86_64-linux;
+        mkShellNoCC {
+          packages = [ python3 ];
+        };
 
       checks = lib.genAttrs systems (
         system:
@@ -89,6 +116,18 @@
                 bash ${./scripts/rehearse-restore.sh}
                 touch "$out"
               '';
+        }
+        // lib.optionalAttrs (system == "x86_64-linux") {
+          lab-isolation =
+            assert guest.virtualisation.qemu.networkingOptions == [ "-nic none" ];
+            assert guest.virtualisation.sharedDirectories == { };
+            assert guest.virtualisation.diskImage == null;
+            assert guest.virtualisation.useNixStoreImage;
+            assert !guest.services.openssh.enable;
+            assert guest.networking.firewall.allowedTCPPorts == [ ];
+            assert guest.services.caddy.enable;
+            assert lib.elem "admin off" (lib.splitString "\n" guest.services.caddy.globalConfig);
+            pkgs.runCommand "lab-isolation" { } "touch $out";
         }
       );
     };

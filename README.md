@@ -8,6 +8,12 @@ installation. Private headless access is pending. The flake exports a
 reusable host module for use with the installation’s reviewed hardware and
 operator configuration.
 
+## Start SCOIFA Lab
+
+On x86-64 Linux with Nix and flakes enabled, run `nix run .#lab` from this
+checkout. Follow the [lab runbook](docs/nixos-lab.md) for service health,
+failure diagnosis, synthetic recovery and clean shutdown.
+
 ## Work locally
 
 With Nix installed and flakes enabled, run:
