@@ -23,7 +23,7 @@
         "aarch64-darwin"
       ];
       evaluation = lib.nixosSystem {
-        system = "x86_64-linux";
+        system = "aarch64-linux";
         modules = [
           self.nixosModules.node-01
           ./hosts/node-01/configuration.example.nix
@@ -67,6 +67,19 @@
             assert config.services.openssh.settings.PermitRootLogin == "no";
             assert config.sops.secrets == { };
             pkgs.runCommand "node-01-policy" { } "touch $out";
+
+          backup-restore =
+            pkgs.runCommand "backup-restore"
+              {
+                nativeBuildInputs = [
+                  pkgs.diffutils
+                  pkgs.restic
+                ];
+              }
+              ''
+                bash ${./scripts/rehearse-restore.sh}
+                touch "$out"
+              '';
         }
       );
     };

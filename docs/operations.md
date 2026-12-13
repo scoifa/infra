@@ -6,6 +6,14 @@ checks from the infra checkout. Run the build and rebuild commands below
 from the deployment flake, using the exact reviewed commit. Keep a console
 available while testing boot, storage and network changes.
 
+## Before a service pilot
+
+Record the student need, pilot scope, a primary and backup operator, an
+approved network boundary, data held, and a procedure to pause the service
+or export user data. Verify health checks, restricted access and recovery
+using the [backup and restore guide](backups.md). Approve public exposure
+explicitly before changing a private service’s network boundary.
+
 ## Apply a change
 
 1. Record the current deployed Git revision and NixOS generation. Back up

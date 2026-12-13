@@ -10,6 +10,10 @@
 5. Open a pull request with the change, checks, and any deployment or rollback
    implications. State which checks need a real device.
 
+To learn the recovery workflow without an operator account, work through
+the [synthetic backup and restore drill](backups.md#rehearse-without-a-device)
+and read the small script that runs it. The CI workflow runs the same drill.
+
 Run `nix flake update` when intentionally updating dependencies. Review and
 commit the lockfile in a dedicated PR so operators can track the update.
 Keep keys, passwords, tokens and plaintext secrets outside Git.

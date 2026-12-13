@@ -3,9 +3,10 @@
 NixOS configuration for [SCOIFA](https://github.com/scoifa), an independent
 student-run open-source computing collective.
 
-`node-01` is a Raspberry Pi awaiting hardware confirmation. The flake exports
-a reusable host module and a policy check. A deployable host configuration
-will be added after the model, boot path and storage are confirmed.
+`node-01` is a Raspberry Pi 4 with a 256 GB USB SSD and a booted NixOS
+installation. Private headless access is pending. The flake exports a
+reusable host module for use with the installation’s reviewed hardware and
+operator configuration.
 
 ## Work locally
 
@@ -17,9 +18,11 @@ nix flake check --all-systems --no-build
 nix flake check
 ```
 
-The policy check evaluates the example with NixOS's container setting on
-x86_64 Linux. It checks firewall and SSH defaults and confirms that the sample
-needs no secrets. Actual Pi boot and service behavior require a device.
+The policy check evaluates the example as an ARM64 NixOS system with the
+container setting and checks firewall, SSH and secret defaults. The backup
+check creates an encrypted restic repository and restores synthetic data.
+[GitHub Actions](.github/workflows/check.yml) runs the checks on x86-64 Linux
+without Pi access. Pi boot and management access require on-device checks.
 
 ## Layout
 
@@ -33,7 +36,8 @@ needs no secrets. Actual Pi boot and service behavior require a device.
 Start with [contributor onboarding](docs/contributing.md) and the
 [community guidelines](https://github.com/scoifa/.github). Operators can
 follow the [commissioning checklist](docs/node-01.md),
-[deployment and rollback guide](docs/operations.md), and
+[deployment and rollback guide](docs/operations.md),
+[backup and restore guide](docs/backups.md), and
 [secrets guide](docs/secrets.md).
 
 ## License

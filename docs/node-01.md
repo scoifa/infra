@@ -1,8 +1,16 @@
 # Commission node-01
 
-1. Confirm the Pi model and board revision, supported system architecture,
-   storage medium, firmware and boot method. Verify console access and prepare
-   recovery media appropriate to that model.
+The Raspberry Pi 4 has booted NixOS and has a 256 GB USB SSD. The existing
+installation is the reference for boot, data and state version. Headless
+networking is unverified. Run commissioning from the local console when you
+have physical access.
+
+1. Record the board revision, architecture, current NixOS release, boot
+   method and mounted filesystems. Useful read-only commands are
+   `nixos-version`, `uname -m`, `lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINTS` and
+   `findmnt`. Review the existing NixOS configuration and confirm it matches
+   the running installation. Check that you have a console and a way to boot
+   a known-good generation.
 2. Record the installation release for `system.stateVersion`. Keep that value
    on later upgrades. Create and review a hardware module on the device with
    its actual boot settings and filesystems. Redact private deployment details
@@ -16,6 +24,21 @@
 5. Set up [SOPS](secrets.md) only when a service needs secrets. Verify the
    firewall and rehearse [deployment and rollback](operations.md) with console
    access. Record the working configuration and test recovery after reboot.
+
+## First management link
+
+Start with a direct Ethernet connection between the Pi and an operator
+workstation, or use a private network you are authorized to administer.
+Use `ip -br link` and `ip -br addr` from the Pi console to identify the
+interface and addresses. For a direct cable with no DHCP server, assign
+static addresses in the same unused private subnet on the two ends, with
+no default gateway on that link. Keep the console open while you verify
+reachability and configure SSH on the dedicated interface.
+
+The college Wi-Fi uses a captive portal. Ask campus IT which wired, device
+registration or other sanctioned option is available before using the Pi
+on that network. Keep a locally reachable console or private link for
+recovery. Record the approved access method in the private operator notes.
 
 ## Deployment flake
 
