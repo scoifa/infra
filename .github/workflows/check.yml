@@ -18,6 +18,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+        with:
+          enable_kvm: false
+          set_as_trusted_user: false
       - name: Check formatting
         run: |
           nix fmt
