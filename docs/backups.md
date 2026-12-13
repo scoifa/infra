@@ -14,7 +14,9 @@ Run `nix flake check -L` from the infra checkout. The
 flake. It takes a snapshot of synthetic files, checks the repository, restores
 to a new directory and compares files, directories and a symlink. It also
 verifies that the restored settings file remains owner-only and that the
-project directory and README retain their group permissions.
+project directory and README retain their group permissions. The drill takes
+two snapshots, removes a file in the scratch fixture, and uses the
+`lab-known-good` tag to recover the earlier snapshot.
 
 With restic, GNU coreutils and GNU diffutils installed, run
 `bash scripts/rehearse-restore.sh` from the repository root to see the same

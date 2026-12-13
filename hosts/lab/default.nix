@@ -1,5 +1,27 @@
 { lib, pkgs, ... }:
 
+let
+  resources = pkgs.writeShellScriptBin "lab-resources" ''
+    set -e
+    printf 'Guest CPUs: %s\n' "$(${pkgs.coreutils}/bin/nproc)"
+    ${pkgs.procps}/bin/uptime
+    ${pkgs.procps}/bin/free -m
+    ${pkgs.coreutils}/bin/df -h / /tmp
+    printf 'Caddy: '
+    ${pkgs.systemd}/bin/systemctl is-active caddy.service || true
+  '';
+  restoreDrill = pkgs.writeShellScriptBin "lab-restore-drill" ''
+    export PATH=${
+      lib.makeBinPath [
+        pkgs.coreutils
+        pkgs.diffutils
+        pkgs.restic
+      ]
+    }
+    exec ${pkgs.bash}/bin/bash ${../../scripts/rehearse-restore.sh}
+  '';
+in
+
 {
   networking.hostName = "scoifa-lab";
   system.stateVersion = "26.11";
@@ -19,18 +41,43 @@
     };
 
     networking.useDHCP = false;
-    users.users.student.isNormalUser = true;
+    imports = [ ../../modules/services/lab-site.nix ];
+
+    users.users.student = {
+      isNormalUser = true;
+      extraGroups = [ "systemd-journal" ];
+    };
     services.getty.autologinUser = "student";
-    environment.systemPackages = [ pkgs.curl ];
+    environment.systemPackages = [
+      pkgs.curl
+      resources
+      restoreDrill
+    ];
     documentation.nixos.enable = false;
 
-    services.caddy = {
+    scoifa.labSite = {
       enable = true;
-      globalConfig = "admin off";
-      virtualHosts."http://127.0.0.1:8080".extraConfig = ''
-        bind 127.0.0.1
-        respond "SCOIFA lab is running"
-      '';
+      root = ./projects;
     };
+    security.sudo.extraRules = [
+      {
+        users = [ "student" ];
+        commands =
+          map
+            (args: {
+              command = "/run/current-system/sw/bin/systemctl ${args}";
+              options = [
+                "NOPASSWD"
+                "NOSETENV"
+              ];
+            })
+            [
+              "stop caddy.service"
+              "start caddy.service"
+              "start scoifa-lab-health.service"
+              "poweroff"
+            ];
+      }
+    ];
   };
 }
