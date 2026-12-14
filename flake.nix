@@ -40,6 +40,36 @@
       };
       guest = lab.config.virtualisation.vmVariant;
       labPkgs = nixpkgs.legacyPackages.x86_64-linux;
+      nodeKitShell =
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        pkgs.mkShell {
+          packages = [ pkgs.go_1_26 ];
+          GOTOOLCHAIN = "local";
+        };
+      scoifactl =
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        pkgs.buildGo126Module {
+          pname = "scoifactl";
+          version = "0.2.0-dev";
+          src = lib.fileset.toSource {
+            root = ./.;
+            fileset = lib.fileset.unions [
+              ./cmd
+              ./internal
+              ./go.mod
+              ./go.sum
+            ];
+          };
+          vendorHash = "sha256-QmZ50YKBqVJzBjeczf/Sy1VRhNcS9fHaqOZZKx2RB0o=";
+          subPackages = [ "cmd/scoifactl" ];
+          env.CGO_ENABLED = "0";
+        };
       labRunner = labPkgs.writeShellScriptBin "run-scoifa-lab-vm" ''
         set -eu
         if (( $# )); then
@@ -69,6 +99,8 @@
       formatter = lib.genAttrs systems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
 
       packages.x86_64-linux.lab-vm = labRunner;
+      packages.x86_64-linux.scoifactl = scoifactl "x86_64-linux";
+      packages.aarch64-linux.scoifactl = scoifactl "aarch64-linux";
 
       apps.x86_64-linux.lab = {
         type = "app";
@@ -81,6 +113,9 @@
         mkShellNoCC {
           packages = [ python3 ];
         };
+
+      devShells.x86_64-linux.node-kit = nodeKitShell "x86_64-linux";
+      devShells.aarch64-linux.node-kit = nodeKitShell "aarch64-linux";
 
       checks = lib.genAttrs systems (
         system:
