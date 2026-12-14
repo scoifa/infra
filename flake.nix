@@ -128,18 +128,21 @@
 
       formatter = lib.genAttrs systems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
 
-      packages.x86_64-linux = {
-        lab-vm = labRunner;
-        scoifactl = scoifactl "x86_64-linux";
-        node-operator-test = import ./tests/node-operator.nix {
-          pkgs = labPkgs;
-          nodeModule = self.nixosModules.node;
-          sshKeys = nixpkgs + "/nixos/tests/ssh-keys.nix";
+      packages = {
+        x86_64-linux = {
+          lab-vm = labRunner;
+          scoifactl = scoifactl "x86_64-linux";
+          node-operator-test = import ./tests/node-operator.nix {
+            pkgs = labPkgs;
+            nodeModule = self.nixosModules.node;
+            sshKeys = nixpkgs + "/nixos/tests/ssh-keys.nix";
+          };
+        };
+        aarch64-linux = {
+          scoifactl = scoifactl "aarch64-linux";
+          raspberry-pi-4-image = piImage.config.system.build.sdImage;
         };
       };
-
-      packages.aarch64-linux.scoifactl = scoifactl "aarch64-linux";
-      packages.aarch64-linux.raspberry-pi-4-image = piImage.config.system.build.sdImage;
 
       apps.x86_64-linux.lab = {
         type = "app";
@@ -147,14 +150,15 @@
         meta.description = "Start the isolated SCOIFA Lab VM";
       };
 
-      devShells.x86_64-linux.lab =
-        with nixpkgs.legacyPackages.x86_64-linux;
-        mkShellNoCC {
-          packages = [ python3 ];
+      devShells = {
+        x86_64-linux = {
+          lab = labPkgs.mkShellNoCC {
+            packages = [ labPkgs.python3 ];
+          };
+          node-kit = nodeKitShell "x86_64-linux";
         };
-
-      devShells.x86_64-linux.node-kit = nodeKitShell "x86_64-linux";
-      devShells.aarch64-linux.node-kit = nodeKitShell "aarch64-linux";
+        aarch64-linux.node-kit = nodeKitShell "aarch64-linux";
+      };
 
       checks = lib.genAttrs systems (
         system:
