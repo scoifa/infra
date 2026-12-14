@@ -117,22 +117,23 @@ with `ssh-keygen -t ed25519` and shares only the `.pub` file. Verify ownership
 and the fingerprint over a trusted channel before accepting the key.
 
 Add a named operator in the deployment's private module. Replace the example
-login, interface and key marker. Use an interface dedicated to a trusted
-management network. The shared default keeps SSH's automatic firewall opening
-disabled.
+login, interface and key marker. Choose the interface dedicated to the private
+management link. The operator module enables key-only SSH on this link.
 
 ```nix
 {
-  users.users.operator = {
-    isNormalUser = true;
-    extraGroups = [ "wheel" ];
-    openssh.authorizedKeys.keys = [ "REPLACE_WITH_VERIFIED_PUBLIC_KEY" ];
+  scoifa.management.interface = "enp2s0";
+  scoifa.operator = {
+    enable = true;
+    user = "operator";
+    publicKey = "REPLACE_WITH_VERIFIED_PUBLIC_KEY";
   };
-
-  services.openssh.enable = true;
-  networking.firewall.interfaces."MANAGEMENT_INTERFACE".allowedTCPPorts = [ 22 ];
 }
 ```
+
+For private Wi-Fi, use a [runtime NetworkManager profile](node-provisioning.md#management-access).
+At the console, run `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` and
+compare its output with the fingerprint displayed by the connecting client.
 
 Set the operator's local password from the console for password-protected
 `sudo`. Test the host key fingerprint, key-only login, `sudo -v` and access

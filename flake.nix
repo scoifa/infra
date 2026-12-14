@@ -31,6 +31,28 @@
         ];
       };
       inherit (evaluation) config;
+      piImage = lib.nixosSystem {
+        modules = [
+          self.nixosModules.node
+          self.nixosModules.raspberry-pi-4
+          (nixpkgs + "/nixos/modules/installer/sd-card/sd-image-aarch64.nix")
+          {
+            networking.hostName = "scoifa-pi-image";
+            system.stateVersion = "26.11";
+          }
+        ];
+      };
+      x86Example = lib.nixosSystem {
+        modules = [
+          self.nixosModules.node
+          self.nixosModules.generic-x86_64
+          ./hosts/node-profiles/x86_64-example.nix
+          {
+            networking.hostName = "scoifa-node-example";
+            system.stateVersion = "26.11";
+          }
+        ];
+      };
       lab = lib.nixosSystem {
         modules = [
           { nixpkgs.hostPlatform = "x86_64-linux"; }
@@ -87,20 +109,37 @@
     {
       nixosModules = {
         common = ./modules/common.nix;
+        node = ./modules/node.nix;
+        raspberry-pi-4 = ./hosts/node-profiles/raspberry-pi-4.nix;
+        generic-x86_64 = ./hosts/node-profiles/generic-x86_64.nix;
         node-01 = {
           imports = [
-            self.nixosModules.common
+            self.nixosModules.node
             sops-nix.nixosModules.sops
             ./hosts/node-01
           ];
         };
       };
 
+      nixosConfigurations = {
+        node-pi-image = piImage;
+        node-x86-example = x86Example;
+      };
+
       formatter = lib.genAttrs systems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
 
-      packages.x86_64-linux.lab-vm = labRunner;
-      packages.x86_64-linux.scoifactl = scoifactl "x86_64-linux";
+      packages.x86_64-linux = {
+        lab-vm = labRunner;
+        scoifactl = scoifactl "x86_64-linux";
+        node-operator-test = import ./tests/node-operator.nix {
+          pkgs = labPkgs;
+          nodeModule = self.nixosModules.node;
+          sshKeys = nixpkgs + "/nixos/tests/ssh-keys.nix";
+        };
+      };
+
       packages.aarch64-linux.scoifactl = scoifactl "aarch64-linux";
+      packages.aarch64-linux.raspberry-pi-4-image = piImage.config.system.build.sdImage;
 
       apps.x86_64-linux.lab = {
         type = "app";
@@ -138,6 +177,14 @@
             assert config.services.openssh.settings.PermitRootLogin == "no";
             assert config.sops.secrets == { };
             pkgs.runCommand "node-01-policy" { } "touch $out";
+
+          node-kit-policy = import ./tests/node-policy.nix {
+            inherit pkgs;
+            inherit (lib) nixosSystem;
+            nodeModule = self.nixosModules.node;
+            pi = piImage.config;
+            x86 = x86Example.config;
+          };
 
           backup-restore =
             pkgs.runCommand "backup-restore"
