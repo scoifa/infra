@@ -29,16 +29,7 @@ jobs:
         run: nix flake check --all-systems --no-build --no-update-lock-file
       - name: Build checks and rehearse restore
         run: nix flake check --no-update-lock-file --print-build-logs
-      - name: Check Go and build portable CLI binaries
+      - name: Verify the scoifactl compatibility package
         run: |
-          nix develop .#node-kit --no-update-lock-file --command bash -euo pipefail -c '
-            test -z "$(gofmt -l cmd internal)"
-            go vet ./...
-            CGO_ENABLED=1 go test -race ./...
-            mkdir -p "$RUNNER_TEMP/scoifactl"
-            for arch in amd64 arm64; do
-              CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath \
-                -o "$RUNNER_TEMP/scoifactl/scoifactl-$arch" ./cmd/scoifactl
-            done
-          '
-          nix build .#scoifactl --no-update-lock-file --no-link
+          output=$(nix build .#scoifactl --no-update-lock-file --no-link --print-out-paths)
+          "$output/bin/scoifactl" --help | grep -F 'scoifactl node validate'

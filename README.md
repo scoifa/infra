@@ -15,6 +15,9 @@ Use `scoifactl` to prepare and evaluate a private module, inspect a running
 Linux host or mounted NixOS installation, and read a private K3s cluster's
 status.
 
+[scoifa/scoifactl](https://github.com/scoifa/scoifactl) owns the CLI source and
+tests. This flake exposes its pinned build at `.#scoifactl`.
+
 ## Start SCOIFA Lab
 
 On x86-64 Linux with Nix and flakes enabled, run `nix run .#lab` from this

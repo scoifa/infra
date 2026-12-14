@@ -3,6 +3,10 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    scoifactl = {
+      url = "github:scoifa/scoifactl";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -13,6 +17,7 @@
     {
       self,
       nixpkgs,
+      scoifactl,
       sops-nix,
     }:
     let
@@ -71,27 +76,6 @@
           packages = [ pkgs.go_1_26 ];
           GOTOOLCHAIN = "local";
         };
-      scoifactl =
-        system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-        in
-        pkgs.buildGo126Module {
-          pname = "scoifactl";
-          version = "0.2.0-dev";
-          src = lib.fileset.toSource {
-            root = ./.;
-            fileset = lib.fileset.unions [
-              ./cmd
-              ./internal
-              ./go.mod
-              ./go.sum
-            ];
-          };
-          vendorHash = "sha256-QmZ50YKBqVJzBjeczf/Sy1VRhNcS9fHaqOZZKx2RB0o=";
-          subPackages = [ "cmd/scoifactl" ];
-          env.CGO_ENABLED = "0";
-        };
       labRunner = labPkgs.writeShellScriptBin "run-scoifa-lab-vm" ''
         set -eu
         if (( $# )); then
@@ -131,7 +115,7 @@
       packages = {
         x86_64-linux = {
           lab-vm = labRunner;
-          scoifactl = scoifactl "x86_64-linux";
+          inherit (scoifactl.packages.x86_64-linux) scoifactl;
           node-operator-test = import ./tests/node-operator.nix {
             pkgs = labPkgs;
             nodeModule = self.nixosModules.node;
@@ -139,7 +123,7 @@
           };
         };
         aarch64-linux = {
-          scoifactl = scoifactl "aarch64-linux";
+          inherit (scoifactl.packages.aarch64-linux) scoifactl;
           raspberry-pi-4-image = piImage.config.system.build.sdImage;
         };
       };
