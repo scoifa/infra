@@ -4,7 +4,7 @@ The status service reports its build revision and responds to liveness and readi
 
 ## Run the rehearsal
 
-Use Bash, curl, a local Linux-container Docker engine with Buildx, k3d v5.9.0, and kubectl v1.37.3. Use Go 1.26.12 for source checks. The rehearsal builds two local images, imports them into a disposable cluster, checks each rollout via a loopback port-forward, and removes the cluster and temporary kubeconfig when it exits.
+Use Bash, curl, a local Linux-container Docker engine with Buildx, k3d v5.9.0, and kubectl v1.37.3. Use Go 1.26.12 for source checks. The rehearsal exports two local image archives with a disposable BuildKit builder so it can leave your existing image tags alone. It imports them into a disposable cluster, checks each rollout via a loopback port-forward, and removes the builder, cluster, archives, and temporary kubeconfig on exit.
 
 ```sh
 (cd status-service && go fmt ./... && go vet ./... && go test -race ./...)
@@ -18,7 +18,7 @@ To build an ARM64 image without pushing it, set the Buildx target platform. Run 
 
 ```sh
 docker buildx build --platform linux/arm64 --build-arg RELEASE=lab-v1 \
-  --output type=docker,dest=status-arm64.tar -t scoifa-status:lab-v1 status-service
+  --load -t scoifa-status:lab-arm64 status-service
 ```
 
 ## Sample resources
