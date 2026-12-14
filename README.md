@@ -8,6 +8,13 @@ installation. Private headless access is pending. The flake exports a
 reusable host module for use with the installation’s reviewed hardware and
 operator configuration.
 
+## Commission a node
+
+Start with the [Node Kit setup and commissioning checklist](docs/node-kit.md).
+Use `scoifactl` to prepare and evaluate a private module, inspect a running
+Linux host or mounted NixOS installation, and read a private K3s cluster's
+status.
+
 ## Start SCOIFA Lab
 
 On x86-64 Linux with Nix and flakes enabled, run `nix run .#lab` from this
