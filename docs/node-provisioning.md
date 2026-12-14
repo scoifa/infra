@@ -72,4 +72,5 @@ The test uses two separate disposable NixOS guests on isolated virtual links. It
 
 The K3s test boots a separate pair of guests. It checks an authenticated health
 request and a Ready node, verifies the KubeConfig file mode, and confirms the
-API is reachable through the management VLAN and blocked on the other VLAN.
+API is reachable through the management VLAN. A synthetic listener on both
+links verifies that the firewall blocks the API port on the other VLAN.

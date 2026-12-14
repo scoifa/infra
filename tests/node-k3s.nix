@@ -52,5 +52,12 @@ pkgs.testers.runNixOSTest {
       client.succeed("ping -c 1 ${other}")
       client.succeed("nc -z -w 3 ${management} 6443")
       client.fail("nc -z -w 3 ${other} 6443")
+
+      with subtest("firewall allows the API port on the management link only"):
+          server.succeed("systemctl stop k3s.service")
+          server.succeed("systemd-run --unit=scoifa-firewall-check --service-type=exec ${pkgs.netcat-openbsd}/bin/nc -4 -lk 0.0.0.0 6443")
+          server.wait_until_succeeds("ss -Hltn sport = :6443 | grep -F 0.0.0.0:6443")
+          client.succeed("nc -z -w 3 ${management} 6443")
+          client.fail("nc -z -w 3 ${other} 6443")
     '';
 }
