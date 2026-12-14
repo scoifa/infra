@@ -1,33 +1,17 @@
-# Rehearse the private status service
+# Run the private status service
 
-The status service reports its build revision and responds to liveness and readiness checks. The workload runs as UID and GID 65532 with a read-only filesystem, no Linux capabilities, and no mounted Kubernetes credentials. K3s runs in a disposable Docker cluster with its API bound to loopback. The service is ClusterIP-only. A NetworkPolicy denies pod ingress and egress, and Kubernetes can still run node health probes. The namespace's `status-reader` Role can be bound to an authorized operator.
+Build the Go application from [scoifa/services](https://github.com/scoifa/services).
+Use the [cluster rehearsal](https://github.com/scoifa/cluster) to run it with
+the approved synthetic project site. That repository owns the Kubernetes
+manifests, access policies, and rollout and recovery tests.
 
-## Run the rehearsal
+For NixOS host setup and commissioning, use the
+[node provisioning guide](node-provisioning.md).
 
-Use Bash, curl, a local Linux-container Docker engine with Buildx, k3d v5.9.0, and kubectl v1.37.3. Use Go 1.26.12 for source checks. The rehearsal exports two local image archives with a disposable BuildKit builder so it can leave your existing image tags alone. It imports them into a disposable cluster, checks each rollout via a loopback port-forward, and removes the builder, cluster, archives, and temporary kubeconfig on exit.
+## Node Kit v0.2 measurements
 
-```sh
-(cd status-service && go fmt ./... && go vet ./... && go test -race ./...)
-docker buildx build --check status-service
-bash scripts/rehearse-status.sh
-```
-
-Look for the verified release sequence `lab-v1`, `lab-v2`, `lab-v1`. The final verification follows `kubectl rollout undo`. Apply the previous overlay to persist a rollback in a declarative deployment so the selected manifests and live Deployment agree.
-
-To build an ARM64 image without pushing it, set the Buildx target platform. Run it on an ARM64 host or under local ARM64 emulation.
-
-```sh
-docker buildx build --platform linux/arm64 --build-arg RELEASE=lab-v1 \
-  --load -t scoifa-status:lab-arm64 status-service
-```
-
-## Sample resources
-
-To measure a cluster interactively, follow the create, import and first-apply commands in [the rehearsal script](../scripts/rehearse-status.sh), using a temporary kubeconfig and a dedicated cluster name. After the rollout, use `kubectl -n scoifa-status top pod --containers` for the status process and `docker stats --no-stream` on the server container for the full K3s node. The metrics server can take a minute to collect the first sample.
-
-For a load sample, run `kubectl -n scoifa-status port-forward --address 127.0.0.1 service/status 18080:8080` and make repeated requests to `http://127.0.0.1:18080/status` while sampling. Stop the port-forward, delete your test cluster and remove its temporary kubeconfig when finished.
-
-## Recorded results
+The [original status-only rehearsal](https://github.com/scoifa/infra/blob/6364d6b926d9a171bd65323b52da725599c495b6/docs/status-service.md)
+records the exact commands and the resources measured below.
 
 An x86-64 workstation ran Docker Engine 28.4.0 in WSL2, k3d v5.9.0, and one K3s v1.37.3+k3s1 server. Traefik, ServiceLB, and local storage were disabled. The Kubernetes API bound to loopback, and `/healthz`, `/readyz`, and `/status` returned the expected values at every revision. The Linux AMD64 `scoifactl cluster status` command reported the server as Ready. The ARM64 image passed Docker health, readiness, and clean SIGTERM exit under emulation.
 
