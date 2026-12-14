@@ -11,20 +11,24 @@ case "$endpoint" in
 esac
 
 case "$(docker info --format '{{.OSType}}/{{.Architecture}}')" in
-  linux/x86_64) platform=linux/amd64 ;;
-  linux/aarch64) platform=linux/arm64 ;;
+  linux/x86_64 | linux/amd64) platform=linux/amd64 ;;
+  linux/aarch64 | linux/arm64) platform=linux/arm64 ;;
   *) echo "Use a Linux AMD64 or ARM64 Docker engine." >&2; exit 1 ;;
 esac
 
 work=$(mktemp -d)
 cluster="scoifa-status-$RANDOM-$RANDOM"
 created=false
+builder_created=false
 export KUBECONFIG="$work/kubeconfig"
 
 cleanup() {
   local result=$?
   if "$created"; then
     k3d cluster delete "$cluster" || result=1
+  fi
+  if "$builder_created"; then
+    docker buildx rm "$cluster" || result=1
   fi
   rm -f -- "$work/kubeconfig" "$work/lab-v1.tar" "$work/lab-v2.tar" "$work/forward.log" || result=1
   rmdir -- "$work" || result=1
@@ -61,8 +65,12 @@ verify_revision() (
   exit 1
 )
 
+docker buildx create --name "$cluster" --driver docker-container \
+  --driver-opt image=docker.io/moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+builder_created=true
+
 for revision in lab-v1 lab-v2; do
-  docker buildx build --platform "$platform" --build-arg "RELEASE=$revision" \
+  docker buildx build --builder "$cluster" --platform "$platform" --build-arg "RELEASE=$revision" \
     --tag "scoifa-status:$revision" --output "type=docker,dest=$work/$revision.tar" status-service
 done
 
