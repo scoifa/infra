@@ -19,7 +19,28 @@
     "root": {
       "inputs": {
         "nixpkgs": "nixpkgs",
+        "scoifactl": "scoifactl",
         "sops-nix": "sops-nix"
+      }
+    },
+    "scoifactl": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797249006,
+        "narHash": "sha256-T9saK1dvfzxpergTjfnDjcFaGFipY4vxVPOXJ7Tp05g=",
+        "owner": "scoifa",
+        "repo": "scoifactl",
+        "rev": "064a7a62ea7b693bcd4bbe87cebd3fb8e8340034",
+        "type": "github"
+      },
+      "original": {
+        "owner": "scoifa",
+        "repo": "scoifactl",
+        "type": "github"
       }
     },
     "sops-nix": {
