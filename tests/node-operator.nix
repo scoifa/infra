@@ -149,6 +149,8 @@ pkgs.testers.runNixOSTest {
           target.wait_for_unit("sshd.service")
           before = target.succeed("cat /proc/sys/kernel/random/boot_id")
           target.reboot()
+          target.wait_for_shutdown()
+          target.start()
           target.wait_for_unit("multi-user.target")
 
           client.wait_until_succeeds("ping -c 1 ${management}", timeout=30)
