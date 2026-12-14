@@ -21,6 +21,37 @@ The shared defaults enable the firewall and leave SSH off. Add the private inter
 
 On a directly connected link, configure its address through `networking.interfaces.<interface>.ipv4.addresses`. If the authorized link has a DHCP server, set `scoifa.management.useDHCP = true`. For a private Wi-Fi interface, instead set `scoifa.management.networkManager = true` and configure DHCP or the static address in the runtime NetworkManager profile. Keep the profile outside the flake and Nix store. When commissioning with a console, install it as a root-owned mode-0600 file under `/etc/NetworkManager/system-connections/`. The module restricts NetworkManager to the selected interface.
 
+## Prepare for a Pi commissioning session
+
+Verify the downloaded or locally built image on a Linux workstation with
+about 8 GiB of available scratch space. The verification reads the compressed
+image, partition layout, Pi 4 device tree, U-Boot and extlinux boot entries.
+Record the printed SHA-256 with the pinned flake revision and builder platform.
+
+```sh
+image=$(nix build .#packages.aarch64-linux.raspberry-pi-4-image --no-link --print-out-paths)
+nix run .#verify-pi-image -- "$image"/sd-image/*.img.zst
+```
+
+Before asking for activation approval, record these checks privately:
+
+- Identify the device and current boot and root filesystems at the console.
+  Record the known-good NixOS generation and confirm recovery access. Follow
+  the [node-01 procedure](node-01.md).
+- Inspect RAM, disk space and SSH state with `scoifactl node inspect`. For a
+  future K3s trial, look for at least 4 GB RAM and the SSD, and measure cooling
+  and available space under the intended workload. Upstream's server baseline
+  is 2 cores and 2 GB RAM before workloads. [K3s requirements](https://docs.k3s.io/installation/requirements)
+- Verify the private management interface, named operator and console-derived
+  host key. Recheck key-only login and firewall behavior in the operator VM.
+- Restore a sample from the separately stored backup and confirm which
+  known-good generation the console can select. Use the [restore drill](backups.md)
+  and [activation checklist](node-kit.md#founder-checklist-for-the-raspberry-pi).
+
+The image check and x86-64 VM rehearsals are workstation evidence. Actual SSD
+boot, operator login and recovery on node-01 require the approved console
+session before enabling K3s on that device.
+
 ## Optional services
 
 - Set `scoifa.resources.enable = true` to collect local activity data. Use `sar` or the node inspection command to check resource usage.
@@ -34,6 +65,11 @@ On x86-64 Linux with read/write access to `/dev/kvm`, run:
 
 ```sh
 nix build -L .#node-operator-test --no-link
+nix build -L .#node-k3s-test --no-link
 ```
 
 The test uses two separate disposable NixOS guests on isolated virtual links. It checks the default SSH state, console-verified host identity, named key-only authentication, firewall separation, temporary activation and rollback, service restart, a synthetic backup and restore, and a clean reboot. The existing Lab VM is independent of these test guests.
+
+The K3s test boots a separate pair of guests. It checks an authenticated health
+request and a Ready node, verifies the KubeConfig file mode, and confirms the
+API is reachable through the management VLAN and blocked on the other VLAN.

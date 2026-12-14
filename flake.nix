@@ -105,6 +105,25 @@
         trap '${labPkgs.coreutils}/bin/rm -rf -- "$TMPDIR"' EXIT
         ${lab.config.system.build.vm}/bin/run-scoifa-lab-vm
       '';
+      piImageVerifier =
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        pkgs.writeShellApplication {
+          name = "verify-pi-image";
+          runtimeInputs = with pkgs; [
+            coreutils
+            e2fsprogs
+            gnugrep
+            gawk
+            jq
+            mtools
+            util-linux
+            zstd
+          ];
+          text = builtins.readFile ./scripts/verify-pi-image.sh;
+        };
     in
     {
       nixosModules = {
@@ -130,6 +149,11 @@
 
       packages = {
         x86_64-linux = {
+          verify-pi-image = piImageVerifier "x86_64-linux";
+          node-k3s-test = import ./tests/node-k3s.nix {
+            pkgs = labPkgs;
+            nodeModule = self.nixosModules.node;
+          };
           lab-vm = labRunner;
           scoifactl = scoifactl "x86_64-linux";
           node-operator-test = import ./tests/node-operator.nix {
@@ -141,6 +165,7 @@
         aarch64-linux = {
           scoifactl = scoifactl "aarch64-linux";
           raspberry-pi-4-image = piImage.config.system.build.sdImage;
+          verify-pi-image = piImageVerifier "aarch64-linux";
         };
       };
 
@@ -202,6 +227,9 @@
                 bash ${./scripts/rehearse-restore.sh}
                 touch "$out"
               '';
+        }
+        // lib.optionalAttrs (lib.hasSuffix "-linux" system) {
+          pi-image-verifier = self.packages.${system}.verify-pi-image;
         }
         // lib.optionalAttrs (system == "x86_64-linux") {
           lab-isolation =
