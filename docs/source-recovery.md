@@ -1,8 +1,9 @@
 # Recover SCOIFA’s public source
 
-The source archive contains the branch and tag histories of the community,
-infrastructure and website repositories. It can be restored from local
-files if GitHub or an organizational account becomes unavailable.
+The source archive contains the branch and tag histories of `.github`,
+`infra`, `website`, `workshops`, `cluster`, `services` and `scoifactl`. It can
+be restored from local files if GitHub or an organizational account becomes
+unavailable.
 
 ## Create a verified copy
 
@@ -13,7 +14,7 @@ directory outside the Git checkouts:
 bash scripts/archive-public-repos.sh /path/to/archives
 ```
 
-The script fetches the three public repositories, bundles their Git
+The script fetches these public repositories, bundles their Git
 histories, and restores each bundle into a fresh bare repository. It compares
 the branch and tag references, checks Git object integrity, and records
 the captured default branches and commit IDs in `HEADS.tsv`. Keep the
@@ -68,10 +69,17 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory website-recovery/public
 ```
 
 Compare the commit ID to `HEADS.tsv`, then open
-`http://127.0.0.1:8080` and the publishing guide. The community archive
-is `github.bundle` and the infrastructure archive is `infra.bundle`.
-For infrastructure, verify the commit and use the restored
-`flake.lock` when running the [Nix checks](../README.md#work-locally).
+`http://127.0.0.1:8080` and the publishing guide. For each remaining
+checkout, use the bundle filename and branch in `HEADS.tsv` and verify the
+recovered commit the same way. The community archive is `github.bundle`.
+
+For infrastructure, use the restored `flake.lock` when running the
+[Nix checks](../README.md#work-locally). A cold Nix store needs network
+access to fetch locked inputs and build dependencies. For an offline Git
+recovery rehearsal, verify the commits and run the website checks with
+Python 3. To rehearse data recovery offline as well, have restic and the
+other [restore prerequisites](backups.md#rehearse-without-a-device) installed
+before disconnecting.
 
 If the site needs to move to a different provider, serve the restored
 `public/` directory on a reviewed static host. A maintainer restoring
