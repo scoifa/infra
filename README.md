@@ -47,6 +47,8 @@ without Pi access. Pi boot and management access require on-device checks.
 - [modules/common.nix](modules/common.nix) defines shared defaults.
 - [modules/services](modules/services) holds opt-in service modules.
 - [docs](docs) holds the operator and contributor guides.
+- [Borrowed equipment checklist](docs/borrowed-equipment-checklist.md) covers
+  operator acceptance before bringing a loan into service.
 
 ## Contribute
 
