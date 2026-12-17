@@ -13,7 +13,9 @@ trap 'rm -rf -- "$scratch"' EXIT
 mkdir "$scratch/archive"
 printf 'source\tbundle\tdefault_branch\tcommit\n' >"$scratch/archive/HEADS.tsv"
 
-for repo in .github infra website; do
+public_repositories=(.github infra website workshops cluster services scoifactl)
+archive_files=(HEADS.tsv)
+for repo in "${public_repositories[@]}"; do
   source_url="https://github.com/scoifa/$repo.git"
   bundle_name="${repo#.}.bundle"
   bundle="$scratch/archive/$bundle_name"
@@ -36,6 +38,7 @@ for repo in .github infra website; do
   test "$(git -C "$restored" rev-parse HEAD)" = "$commit"
 
   printf '%s\t%s\t%s\t%s\n' "$source_url" "$bundle_name" "$default_branch" "$commit" >>"$scratch/archive/HEADS.tsv"
+  archive_files+=("$bundle_name")
   printf 'Restored and verified %s at %s\n' "$repo" "$commit"
 done
 
@@ -44,7 +47,7 @@ trap 'rm -rf -- "$scratch" "$pending"' EXIT
 cp -- "$scratch/archive/"* "$pending/"
 (
   cd "$pending"
-  sha256sum HEADS.tsv github.bundle infra.bundle website.bundle >SHA256SUMS
+  sha256sum "${archive_files[@]}" >SHA256SUMS
 )
 archive="$destination/${pending##*/.}"
 mv --no-clobber --no-target-directory -- "$pending" "$archive"
