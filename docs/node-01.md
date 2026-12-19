@@ -1,12 +1,24 @@
 # Commission node-01
 
-The Raspberry Pi 4 has booted NixOS from a Geonix Gold 256 GB USB SSD. In an
-earlier test, a host enumerated the Pi's USB Ethernet gadget, but IP
-connectivity remained unresolved. Commissioning is paused. With a monitor
-and Ethernet cable currently unavailable, the next authorized USB test can
-start with workstation observations. The existing installation is the
-reference for boot, data and state version. Use a local console and a
-known-good configuration when applying changes to the Pi.
+## Recorded deployment
+
+node-01 is a Raspberry Pi 4 with 4 GB RAM and a 256 GB USB SSD running
+ARM64 NixOS. Operators previously used Wi-Fi and private ZeroTier remote
+administration with a declarative deployment flake. The node ran Shaky Bot
+under systemd with SQLite persistence. Slash-command registration succeeded,
+and a separate guild provisioning apply converged to an empty diff.
+
+These observations establish the earlier headless deployment. Current
+reachability, service health, and recovery after reboot need a fresh check
+during an authorized operator session. Use the approved private access
+route or a local console. Keep addresses, network identifiers, token files,
+and full logs in private operator records. For application operations,
+use the [Discord deployment runbook](https://github.com/scoifa/discord/blob/main/docs/deployment.md).
+
+## Verify the node before changes
+
+For a fresh installation or recovery, use these checks with a local console
+and a known-good configuration.
 
 1. Record the board revision, architecture, current NixOS release, boot
    method and mounted filesystems. Useful read-only commands are
@@ -28,7 +40,7 @@ known-good configuration when applying changes to the Pi.
    firewall and rehearse [deployment and rollback](operations.md) with console
    access. Record the working configuration and test recovery after reboot.
 
-## First management link
+## Initial or fallback management link
 
 Start with a direct Ethernet connection between the Pi and an operator
 workstation, or use a private network you are authorized to administer.
@@ -43,7 +55,11 @@ registration or other sanctioned option is available before using the Pi
 on that network. Keep a locally reachable console or private link for
 recovery. Record the approved access method in the private operator notes.
 
-## Recheck the USB management link
+## Optional USB recovery investigation
+
+In an earlier test a host enumerated the Pi’s USB Ethernet gadget, but IP
+connectivity remained unresolved. Use these steps when investigating that
+separate fallback path.
 
 The Pi 4's USB-C connector supports device mode and is also its power input.
 During an authorized test, repeated USB resets or disconnects make power and
