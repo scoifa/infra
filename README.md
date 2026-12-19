@@ -4,7 +4,9 @@ NixOS configuration for [SCOIFA](https://github.com/scoifa), an independent
 student-run open-source computing collective.
 
 `node-01` is a Raspberry Pi 4 with a 256 GB USB SSD and a booted NixOS
-installation. Private headless access is pending. The flake exports a
+installation. Private headless access and a systemd-managed Discord bot were
+observed in the first deployment. See the [node record](docs/node-01.md) for
+current verification and recovery steps. The flake exports a
 reusable host module for use with the installation’s reviewed hardware and
 operator configuration.
 
