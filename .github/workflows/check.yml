@@ -33,3 +33,9 @@ jobs:
         run: |
           output=$(nix build .#scoifactl --no-update-lock-file --no-link --print-out-paths)
           "$output/bin/scoifactl" --help | grep -F 'scoifactl node validate'
+
+  sonar:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.SONAR_CI_ENABLED == 'true'
+    uses: scoifa/.github/.github/workflows/sonar.yml@169d75e3d65fb8c169225e9b5c21d1c9cd3b7f03
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
