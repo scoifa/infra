@@ -1,9 +1,9 @@
 # Recover SCOIFA’s public source
 
 The source archive contains the branch and tag histories of `.github`,
-`infra`, `website`, `workshops`, `cluster`, `services` and `scoifactl`. It can
-be restored from local files if GitHub or an organizational account becomes
-unavailable.
+`infra`, `website`, `workshops`, `cluster`, `services`, `scoifactl`, `discord` and
+`compute`. It can be restored from local files if GitHub or an organizational
+account becomes unavailable.
 
 ## Create a verified copy
 
@@ -19,6 +19,13 @@ histories, and restores each bundle into a fresh bare repository. It compares
 the branch and tag references, checks Git object integrity, and records
 the captured default branches and commit IDs in `HEADS.tsv`. Keep the
 resulting directory together with `SHA256SUMS`.
+
+Before a handover, compare `HEADS.tsv` with the organization's
+[public repositories](https://github.com/orgs/scoifa/repositories).
+The script uses an explicit list. Review newly public repositories and
+renames, update `public_repositories` and repeat the archive if any are
+missing. For example, the Discord entry should point to
+`https://github.com/scoifa/discord.git` and `discord.bundle`.
 
 Keep a copy in an approved location that remains accessible if the
 maintainer’s workstation fails. Make a fresh copy at semester handover

@@ -13,7 +13,7 @@ trap 'rm -rf -- "$scratch"' EXIT
 mkdir "$scratch/archive"
 printf 'source\tbundle\tdefault_branch\tcommit\n' >"$scratch/archive/HEADS.tsv"
 
-public_repositories=(.github infra website workshops cluster services scoifactl)
+public_repositories=(.github infra website workshops cluster services scoifactl discord compute)
 archive_files=(HEADS.tsv)
 for repo in "${public_repositories[@]}"; do
   source_url="https://github.com/scoifa/$repo.git"
